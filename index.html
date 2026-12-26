@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>crypto-notes 体系导览 — 221 篇密码学研究笔记，讲给不懂密码学的人听</title>
+<style>
+:root{
+  --bg:#0e1116; --bg2:#151a22; --card:#1a2029; --card2:#212833;
+  --line:#2a323e; --line2:#38424f;
+  --text:#e6ebf2; --dim:#98a3b3; --dim2:#6b7686;
+  --accent:#6ea8fe; --accent2:#8ee6c8;
+  --a:#6ea8fe; --b:#8ee6c8; --c:#f0b866; --d:#d99bff;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- 顶部 ---------- */
+.hero{
+  padding:64px 28px 52px;
+  background:
+    radial-gradient(900px 380px at 12% -10%, rgba(110,168,254,.16), transparent 60%),
+    radial-gradient(700px 340px at 88% 0%, rgba(142,230,200,.10), transparent 60%),
+    var(--bg2);
+  border-bottom:1px solid var(--line);
+}
+.hero-inner{max-width:1080px;margin:0 auto}
+.kicker{
+  display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent2);border:1px solid var(--line2);padding:4px 11px;border-radius:99px;
+  margin-bottom:20px;
+}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.22;font-weight:700;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{margin-top:18px;font-size:clamp(15px,1.7vw,18px);color:var(--dim);max-width:760px}
+.stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.stat{
+  background:rgba(255,255,255,.03);border:1px solid var(--line);
+  border-radius:12px;padding:14px 20px;min-width:132px;
+}
+.stat b{display:block;font-size:26px;line-height:1.15;color:var(--text)}
+.stat span{font-size:12.5px;color:var(--dim2)}
+
+/* ---------- 导航 ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:9px 18px}
+.nav a{
+  font-size:13.5px;color:var(--dim);padding:7px 13px;border-radius:8px;
+  white-space:nowrap;transition:.16s;
+}
+.nav a:hover{background:var(--card2);color:var(--text);text-decoration:none}
+.nav a.on{background:rgba(110,168,254,.14);color:var(--accent);font-weight:600}
+
+/* ---------- 通用 ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+section{padding:66px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+.sec-head{margin-bottom:34px}
+.sec-no{
+  font-size:12.5px;letter-spacing:.16em;color:var(--accent2);
+  text-transform:uppercase;margin-bottom:10px;font-weight:600;
+}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.3;font-weight:700}
+h2 .tag{
+  display:inline-block;font-size:12px;font-weight:500;padding:3px 10px;border-radius:99px;
+  vertical-align:middle;margin-left:10px;border:1px solid var(--line2);color:var(--dim);
+}
+.lead{font-size:16.5px;color:var(--dim);margin-top:14px;max-width:840px}
+h3{font-size:19px;font-weight:650;margin:38px 0 14px;color:var(--text)}
+h3:first-of-type{margin-top:0}
+p.body{margin:12px 0;color:#c8d0dc;max-width:860px}
+
+/* ---------- 先说结论 ---------- */
+.tldr{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:6px}
+.tldr .box{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;
+}
+.tldr .box .n{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  font-size:14px;font-weight:700;margin-bottom:12px;
+  background:rgba(110,168,254,.16);color:var(--accent);
+}
+.tldr .box h4{font-size:15.5px;margin-bottom:7px}
+.tldr .box p{font-size:13.5px;color:var(--dim);line-height:1.7}
+
+/* ---------- 四类卡片 ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.cat{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;position:relative;overflow:hidden;transition:.2s;cursor:pointer;
+}
+.cat:hover{border-color:var(--line2);transform:translateY(-2px)}
+.cat::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--k)}
+.cat .ico{font-size:22px;margin-bottom:12px;display:block}
+.cat h4{font-size:17px;margin-bottom:6px}
+.cat .count{font-size:12.5px;color:var(--dim2);margin-bottom:12px}
+.cat p{font-size:13.5px;color:var(--dim);line-height:1.72}
+.cat .go{
+  display:inline-block;margin-top:16px;font-size:13px;color:var(--accent);
+  font-weight:600;
+}
+.k-a{--k:var(--a)} .k-b{--k:var(--b)} .k-c{--k:var(--c)} .k-d{--k:var(--d)}
+
+/* ---------- 类比框 ---------- */
+.analogy{
+  background:linear-gradient(180deg,rgba(110,168,254,.08),rgba(110,168,254,.02));
+  border:1px solid rgba(110,168,254,.28);border-left:3px solid var(--accent);
+  border-radius:12px;padding:18px 22px;margin:20px 0;
+}
+.analogy .lbl{font-size:12px;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-bottom:7px}
+.analogy p{font-size:14.5px;color:#cdd6e3;margin:6px 0}
+
+/* ---------- 笔记列表 ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center}
+.toolbar input{
+  flex:1;min-width:220px;background:var(--card2);border:1px solid var(--line2);
+  border-radius:10px;padding:10px 14px;color:var(--text);font-size:14px;
+  font-family:inherit;outline:none;transition:.16s;
+}
+.toolbar input:focus{border-color:var(--accent)}
+.toolbar input::placeholder{color:var(--dim2)}
+.chip{
+  font-size:13px;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);
+  background:var(--card2);color:var(--dim);cursor:pointer;transition:.16s;
+  font-family:inherit;
+}
+.chip:hover{color:var(--text);border-color:var(--dim2)}
+.chip.on{background:rgba(110,168,254,.16);color:var(--accent);border-color:rgba(110,168,254,.5);font-weight:600}
+
+.group{margin-bottom:30px}
+.group-head{
+  display:flex;align-items:baseline;gap:12px;padding:10px 0 12px;
+  border-bottom:1px solid var(--line);margin-bottom:16px;
+}
+.group-head h4{font-size:16px;font-weight:650}
+.group-head .cnt{font-size:12.5px;color:var(--dim2)}
+
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.item{
+  background:var(--card);border:1px solid var(--line);border-radius:11px;
+  padding:15px 17px;transition:.16s;position:relative;
+}
+.item:hover{border-color:var(--line2);background:var(--card2)}
+.item .top{display:flex;gap:10px;align-items:baseline;margin-bottom:7px}
+.item .no{
+  font-size:11.5px;font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  color:var(--dim2);flex:0 0 auto;
+}
+.item .title{font-size:14px;font-weight:600;color:var(--text);line-height:1.45}
+.item .plain{font-size:13px;color:var(--dim);line-height:1.68}
+.item.hide{display:none}
+
+.empty{text-align:center;padding:40px;color:var(--dim2);font-size:14px}
+
+/* ---------- 步骤 ---------- */
+.steps{counter-reset:s;margin-top:8px}
+.step{
+  display:flex;gap:18px;padding:18px 0;border-bottom:1px dashed var(--line);
+}
+.step:last-child{border-bottom:0}
+.step .num{
+  flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(142,230,200,.14);color:var(--accent2);font-weight:700;font-size:15px;
+}
+.step .txt h4{font-size:15px;margin-bottom:5px}
+.step .txt p{font-size:13.5px;color:var(--dim);line-height:1.7}
+
+/* ---------- 度量表 ---------- */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+.metric .v{font-size:22px;font-weight:700;color:var(--accent2);line-height:1.2}
+.metric .k{font-size:12.5px;color:var(--dim2);margin-top:4px}
+
+/* ---------- 如何读 ---------- */
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+.path{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.path .who{font-size:12px;color:var(--accent2);letter-spacing:.08em;font-weight:700;margin-bottom:9px}
+.path ol{margin-left:18px;font-size:13.5px;color:var(--dim);line-height:1.85}
+.path ol li{margin:3px 0}
+
+footer{padding:44px 28px 60px;text-align:center;color:var(--dim2);font-size:13px;border-top:1px solid var(--line)}
+footer a{color:var(--dim)}
+.note-sm{font-size:12.5px;color:var(--dim2);margin-top:14px}
+
+/* ---------- 机制动画 ---------- */
+.anim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+.anim-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:flex;flex-direction:column;
+}
+.anim-card .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.anim-card .badge{
+  font-size:11.5px;letter-spacing:.08em;font-weight:700;padding:3px 10px;border-radius:99px;
+  border:1px solid var(--line2);color:var(--dim2);flex:0 0 auto;
+}
+.anim-card h4{font-size:16.5px;font-weight:650;line-height:1.4}
+.anim-card .q{font-size:13.5px;color:var(--dim);margin-bottom:14px;line-height:1.7}
+.anim-stage{
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 10px 10px;margin-bottom:14px;overflow:hidden;
+}
+.anim-stage svg{width:100%;height:auto;display:block}
+.anim-ctrl{display:flex;align-items:center;gap:10px;margin-top:auto}
+.anim-ctrl .btn{
+  font-size:12.5px;padding:6px 14px;border-radius:8px;border:1px solid var(--line2);
+  background:var(--card2);color:var(--dim);cursor:pointer;
+  font-family:inherit;transition:.16s;display:inline-flex;align-items:center;gap:6px;
+}
+.anim-ctrl .btn:hover{color:var(--text);border-color:var(--dim2)}
+.anim-ctrl .btn.play{background:rgba(110,168,254,.14);color:var(--accent);border-color:rgba(110,168,254,.4)}
+.anim-ctrl .tip{font-size:12px;color:var(--dim2)}
+.anim-card.paused svg *{animation-play-state:paused!important}
+
+/* SVG 动画基础 */
+.anim-stage svg text{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.flow-dot{fill:var(--accent)}
+
+/* 通用：循环移动 / 旋转 / 出现 / 脉冲 */
+@keyframes moveX{0%{transform:translateX(var(--x0,0))}100%{transform:translateX(var(--x1,40px))}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes appear{0%,100%{opacity:0}10%,90%{opacity:1}}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes rise{0%{transform:translateY(18px);opacity:0}30%,80%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:.2}}
+@keyframes slideL{0%{transform:translateX(26px);opacity:0}25%,85%{transform:translateX(0);opacity:1}100%{transform:translateX(-22px);opacity:0}}
+@keyframes slideR{0%{transform:translateX(-22px);opacity:0}25%,85%{transform:translateX(0);opacity:1}100%{transform:translateX(26px);opacity:0}}
+@keyframes growH{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+
+.spin-c{transform-box:fill-box;transform-origin:center}
+.pulse-c{transform-box:fill-box;transform-origin:center}
+
+@media(max-width:640px){
+  .hero{padding:44px 20px 38px}
+  .wrap{padding:0 20px}
+  section{padding:48px 0}
+  .items{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="kicker">Anthropic · 公开研究仓库</span>
+    <h1>crypto-notes：<em>221 篇</em>密码学研究笔记<br>一份写给普通人的体系导览</h1>
+    <p class="sub">
+      这个仓库不是软件、不是产品，也不是一套能直接用的加密库。它是 <strong>221 篇各自独立的研究笔记</strong>——
+      每一篇都在问一个问题，然后试着证明答案。下面我们把它们<strong>按“到底在研究什么”分成 4 大类</strong>，
+      每一类都用大白话讲清它想解决什么、难在哪里、结论是什么。
+    </p>
+    <div class="stats">
+      <div class="stat"><b>221</b><span>篇独立笔记</span></div>
+      <div class="stat"><b>4</b><span>大主题方向</span></div>
+      <div class="stat"><b>88</b><span>篇转录密码学标准的文档</span></div>
+      <div class="stat"><b>81.6%</b><span>代码是 Lean 形式化证明</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="nav-inner" id="nav">
+    <a href="#tldr" class="on">先说结论</a>
+    <a href="#what">这仓库到底是什么</a>
+    <a href="#four">四大类</a>
+    <a href="#anim">机制动画</a>
+    <a href="#a">① 公钥加密需要什么</a>
+    <a href="#b">② 标准工具的证明</a>
+    <a href="#c">③ 什么难算</a>
+    <a href="#d">④ 工程与标准</a>
+    <a href="#method">它怎么做研究</a>
+    <a href="#read">怎么读</a>
+  </div>
+</nav>
+
+<!-- ===================== 先说结论 ===================== -->
+<section id="tldr">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">01 · 先说结论</div>
+      <h2>三十秒看懂这个仓库</h2>
+      <p class="lead">如果你只看四段话，看这四段就够了。</p>
+    </div>
+
+    <div class="tldr">
+      <div class="box">
+        <div class="n">1</div>
+        <h4>它推翻了一个“常识”</h4>
+        <p>密码学界长期相信：想要“公钥加密”（陌生人之间不用先共享密码就能通信），底层必须有一种<strong>带特殊代数结构</strong>的难题。这个仓库证明：<strong>不需要</strong>。从很多原本“看起来只能做对称加密”的问题出发，一样能造出公钥加密。</p>
+      </div>
+      <div class="box">
+        <div class="n">2</div>
+        <h4>它把“经验”变成了“定理”</h4>
+        <p>我们对 SHA-3、AES、秘密分享这些工具的信心，大多来自“目前没人攻破”。这个仓库给出了<strong>数学证明</strong>：比如 SHA-3 的构造在量子攻击达到已知上限之前，确实和真正的随机函数不可区分。</p>
+      </div>
+      <div class="box">
+        <div class="n">3</div>
+        <h4>它回答了“什么算不动”</h4>
+        <p>大量结果在证明<strong>某些问题任何算法都做不快</strong>——需要多少逻辑门、多深的电路、多长的证明。这一类是最纯数学的，但也给出了 P ≠ NP 之外能拿到的最强下界。</p>
+      </div>
+      <div class="box">
+        <div class="n">4</div>
+        <h4>它把标准写成了可执行代码</h4>
+        <p>88 份 NIST 与 RFC 文档被逐条转录成 Lean 定义，每一步都能对应原文的步骤号。<strong>定理可以对着标准陈述</strong>，而不是对着某个人的理解。</p>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="lbl">一句话比喻</div>
+      <p>如果密码学是一座城市，这个仓库就是<strong>一张城市地图 + 一批新修的道路</strong>。地图部分说清“哪里已经修好、哪里是断头路、哪里理论上可能通”，新修的道路则是作者自己凿出来的新通路——很多路<strong>宽到根本走不了车</strong>（公开密钥长到无法写下），但它的存在本身证明了那些地方<strong>本来就能通</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 这仓库是什么 ===================== -->
+<section id="what">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">02 · 基本结构</div>
+      <h2>这仓库到底是什么</h2>
+      <p class="lead">它不是库，也不是论文合集。它是一批“研究想法”的公开草稿。</p>
+    </div>
+
+    <p class="body">打开 GitHub 页面，你会看到 <code>notes/</code> 下有 221 个文件夹，每个文件夹是一篇独立笔记，名字形如 <code>000018-pke-from-three-xors</code>。打开任意一个文件夹，里面固定有这几样东西：</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="num">A</div>
+        <div class="txt">
+          <h4>README.md —— 首页说明（几分钟读完）</h4>
+          <p>讲清这篇笔记<strong>声称证明了什么、用了什么假设、代价多大、局限在哪</strong>。这是全仓库最重要的入口：作者明确说“任何一篇的首页都可以独立于其他篇阅读”。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">B</div>
+        <div class="txt">
+          <h4>PDF 论文 —— 完整的证明</h4>
+          <p>README 里没法放下证明，所以每篇配一份正式论文（用 pdflatex 编译，跑三遍），里面有所有定理与引理。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">C</div>
+        <div class="txt">
+          <h4>lean/ —— 机器检查过的证明</h4>
+          <p>把定理形式化到 Lean 4（一个证明助手）。Lean 的内核会逐行检查证明没有漏洞。这是全仓库 81.6% 代码量的来源，也是它最硬的地方：<strong>“证明了”在这里意味着计算机验收过</strong>。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">D</div>
+        <div class="txt">
+          <h4>code/ —— 参考实现</h4>
+          <p>有些笔记带 Rust / Python / C 实现和基准测试。但注意：<strong>大部分方案“大得跑不起来”</strong>（公钥可能以 MB 甚至 GB 计），代码主要是给可运行的那几篇用的。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="lbl">阅读方式提醒</div>
+      <p>作者自己强调：这些是 <strong>“rough notes and working ideas”（粗糙笔记与工作想法）</strong>，按“原样”提供，不担保正确性；而且<strong>不接受 PR 和 issue</strong>。所以它是一个“公开出去供讨论的草稿箱”，不是可维护的工程产物。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 四大类 ===================== -->
+<section id="four">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">03 · 分类</div>
+      <h2>四大类：它们分别在问什么</h2>
+      <p class="lead">索引文档自己把 221 篇分成了四组。下面每一组都配一个“普通人也能听懂的问题”。</p>
+    </div>
+
+    <div class="cat-grid">
+      <div class="cat k-a" onclick="document.getElementById('a').scrollIntoView()">
+        <span class="ico">🔑</span>
+        <h4>① 公钥加密到底需要什么</h4>
+        <div class="count">000018 – 000093 · 76 篇</div>
+        <p>核心问题：<strong>“两个从没见过面的人，怎么在不安全的线路上商量出一把秘密钥匙？”</strong> 传统答案需要“带陷门的数学难题”。这一组证明：不需要陷门，也不需要可交换的密钥，从很多看似只能做对称加密的难题出发也能造出公钥加密。</p>
+        <span class="go">展开看 76 篇 →</span>
+      </div>
+
+      <div class="cat k-b" onclick="document.getElementById('b').scrollIntoView()">
+        <span class="ico">🛡️</span>
+        <h4>② 标准工具的证明</h4>
+        <div class="count">000094 – 000138 · 45 篇</div>
+        <p>核心问题：<strong>“SHA-3 是安全的”这句话，到底是经验还是定理？</strong> 这一组把“目前没人攻破”升级成证明——包括哈希、分组密码、秘密分享、两方计算，以及在量子攻击者面前还成立多少。</p>
+        <span class="go">展开看 45 篇 →</span>
+      </div>
+
+      <div class="cat k-c" onclick="document.getElementById('c').scrollIntoView()">
+        <span class="ico">📐</span>
+        <h4>③ 什么难算，什么不难</h4>
+        <div class="count">000139 – 000221 · 83 篇</div>
+        <p>核心问题：<strong>“这个问题本质上很难”要怎么用数学说清？</strong> 这一组证明某些问题需要很多逻辑门、很深的电路、很长的证明，或者根本无解；也有一部分反过来——给出了更好的算法。</p>
+        <span class="go">展开看 83 篇 →</span>
+      </div>
+
+      <div class="cat k-d" onclick="document.getElementById('d').scrollIntoView()">
+        <span class="ico">⚙️</span>
+        <h4>④ 工程实现与标准</h4>
+        <div class="count">000001 – 000017 · 17 篇（另有 88 份标准转录）</div>
+        <p>核心问题：<strong>把理论搬进真实处理器，要付什么代价？</strong> 这一组最接近工程：ML-DSA 门限签名、快速曲线运算、FrodoKEM 加速、哈希转椭圆曲线、x86-64/AArch64 处理器模型，以及把 NIST/RFC 标准逐条写成可执行定义。</p>
+        <span class="go">展开看 17 篇 →</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 机制动画 ===================== -->
+<section id="anim">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">04 · 机制动画</div>
+      <h2>每个机制，看一眼就懂</h2>
+      <p class="lead">文字描述再细，也不如动起来的图直观。下面把四大类各自最核心的机制画成<strong>会自动循环演示的动画</strong>。每一张图都配有“看什么”和一句大白话，点「暂停/播放」可以控制它动还是不动。</p>
+    </div>
+
+    <div class="anim-grid">
+
+      <!-- 动画 1：公钥加密 —— 上锁与开锁 -->
+      <div class="anim-card" id="anim-pke">
+        <div class="head"><span class="badge">第 1 类</span><h4>公钥加密：上锁和开锁用的是两把不同的钥匙</h4></div>
+        <p class="q">看什么：<strong>绿色方块（明文）</strong>被“公钥”锁住变成<strong>上锁的盒子</strong>，只有手里有“私钥”的人才能打开。这就是陌生人不用先商量密码也能安全传话的原理。</p>
+        <div class="anim-stage">
+          <svg viewBox="0 0 400 190" role="img" aria-label="公钥加密动画">
+            <defs>
+              <marker id="ar1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L7,4 L0,8 z" fill="#6b7686"/></marker>
+            </defs>
+            <text x="30" y="26" fill="#6b7686" font-size="13">发送方（有公钥）</text>
+            <text x="290" y="26" fill="#6b7686" font-size="13">接收方（有私钥）</text>
+
+            <!-- 明文方块 -->
+            <rect class="pulse-c" x="60" y="78" width="46" height="46" rx="6" fill="#8ee6c8" opacity="1" style="animation:pulse 2.4s infinite"/>
+            <text x="83" y="107" text-anchor="middle" fill="#0e1116" font-size="14" font-weight="700">明文</text>
+
+            <!-- 上锁盒子（沿箭头移动） -->
+            <g style="animation:moveX 3.2s infinite ease-in-out; --x0:0px; --x1:150px">
+              <rect x="150" y="72" width="50" height="50" rx="7" fill="#212833" stroke="#6ea8fe" stroke-width="2.5"/>
+              <circle cx="175" cy="97" r="10" fill="none" stroke="#6ea8fe" stroke-width="2.5"/>
+              <rect x="172" y="97" width="6" height="14" fill="#6ea8fe"/>
+              <text x="175" y="128" text-anchor="middle" fill="#98a3b3" font-size="11">已上锁</text>
+            </g>
+
+            <!-- 传输箭头 -->
+            <line x1="120" y1="100" x2="196" y2="100" stroke="#38424f" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ar1)"/>
+            <text x="158" y="58" text-anchor="middle" fill="#6b7686" font-size="11.5">公钥上锁 · 线路上传输</text>
+
+            <!-- 私钥开锁 -->
+            <g style="animation:appear 3.2s infinite">
+              <circle cx="330" cy="100" r="13" fill="none" stroke="#d99bff" stroke-width="3"/>
+              <rect x="335" y="97" width="8" height="16" fill="#d99bff" rx="2"/>
+              <text x="330" y="138" text-anchor="middle" fill="#d99bff" font-size="11.5">私钥</text>
+            </g>
+            <!-- 打开后的明文 -->
+            <rect x="300" y="78" width="46" height="46" rx="6" fill="#8ee6c8" style="animation:rise 3.2s infinite"/>
+            <text x="323" y="107" text-anchor="middle" fill="#0e1116" font-size="14" font-weight="700" style="animation:rise 3.2s infinite">明文</text>
+          </svg>
+        </div>
+        <div class="anim-ctrl">
+          <button class="btn play" onclick="toggleAnim('anim-pke',this)">⏸ 暂停</button>
+          <span class="tip">循环演示 · 上锁 → 传输 → 私钥开锁</span>
+        </div>
+      </div>
+
+      <!-- 动画 2：SHA-3 海绵结构 -->
+      <div class="anim-card" id="anim-sponge">
+        <div class="head"><span class="badge">第 2 类</span><h4>SHA-3 海绵：先“吸进来”，再“挤出去”</h4></div>
+        <p class="q">看什么：左边消息方块<strong>一个个被吸进海绵</strong>，在内部搅动混合，右边<strong>稳定地挤出哈希输出</strong>。不管消息多长，出来的都是固定长度的“指纹”。</p>
+        <div class="anim-stage">
+          <svg viewBox="0 0 400 190" role="img" aria-label="海绵结构动画">
+            <text x="30" y="26" fill="#6b7686" font-size="13">消息（任意长度）</text>
+            <text x="280" y="26" fill="#6b7686" font-size="13">哈希输出（固定长度）</text>
+
+            <!-- 输入方块 -->
+            <rect class="flow-dot" x="40" y="80" width="34" height="34" rx="5" style="animation:slideR 3s infinite"/>
+            <rect class="flow-dot" x="40" y="80" width="34" height="34" rx="5" style="animation:slideR 3s infinite;animation-delay:.9s"/>
+            <rect class="flow-dot" x="40" y="80" width="34" height="34" rx="5" style="animation:slideR 3s infinite;animation-delay:1.8s"/>
+
+            <!-- 海绵主体 -->
+            <rect x="150" y="62" width="100" height="70" rx="16" fill="#212833" stroke="#f0b866" stroke-width="2.5"/>
+            <text x="200" y="103" text-anchor="middle" fill="#f0b866" font-size="14" font-weight="700">海绵</text>
+            <!-- 内部搅动 -->
+            <g class="spin-c" style="animation:spin 3s infinite;transform-origin:200px 97px">
+              <circle cx="200" cy="97" r="22" fill="none" stroke="#38424f" stroke-width="1.5" stroke-dasharray="4 4"/>
+            </g>
+            <text x="200" y="150" text-anchor="middle" fill="#6b7686" font-size="11">吸收 · 搅动</text>
+
+            <!-- 输出方块 -->
+            <rect x="296" y="88" width="34" height="34" rx="5" fill="#8ee6c8" style="animation:slideR 3s infinite"/>
+            <rect x="296" y="88" width="34" height="34" rx="5" fill="#8ee6c8" style="animation:slideR 3s infinite;animation-delay:1s"/>
+            <rect x="296" y="88" width="34" height="34" rx="5" fill="#8ee6c8" style="animation:slideR 3s infinite;animation-delay:2s"/>
+            <text x="340" y="150" text-anchor="middle" fill="#6b7686" font-size="11">挤出</text>
+          </svg>
+        </div>
+        <div class="anim-ctrl">
+          <button class="btn play" onclick="toggleAnim('anim-sponge',this)">⏸ 暂停</button>
+          <span class="tip">循环演示 · 吸收 → 内部混合 → 挤出</span>
+        </div>
+      </div>
+
+      <!-- 动画 3：电路下界 —— 门越堆越多 -->
+      <div class="anim-card" id="anim-circuit">
+        <div class="head"><span class="badge">第 3 类</span><h4>电路下界：问题变难，需要的逻辑门越堆越高</h4></div>
+        <p class="q">看什么：柱子代表“解决一个问题需要多少逻辑门”。随着问题变大，柱子<strong>越长越高、涨得越来越快</strong>，说明它本质上难算——任何算法都得付出这么多代价。</p>
+        <div class="anim-stage">
+          <svg viewBox="0 0 400 190" role="img" aria-label="电路下界动画">
+            <line x1="30" y1="150" x2="380" y2="150" stroke="#38424f" stroke-width="2"/>
+            <text x="205" y="172" text-anchor="middle" fill="#6b7686" font-size="11.5">问题规模（输入长度）</text>
+            <text x="18" y="90" text-anchor="middle" fill="#6b7686" font-size="11.5" transform="rotate(-90 18 90)">需要的逻辑门</text>
+
+            <rect x="70" y="120" width="40" height="30" rx="4" fill="#6ea8fe" style="animation:rise 3.6s infinite"/>
+            <rect x="150" y="96" width="40" height="54" rx="4" fill="#6ea8fe" style="animation:rise 3.6s infinite;animation-delay:.4s"/>
+            <rect x="230" y="66" width="40" height="84" rx="4" fill="#6ea8fe" style="animation:rise 3.6s infinite;animation-delay:.8s"/>
+            <rect x="310" y="38" width="40" height="112" rx="4" fill="#6ea8fe" style="animation:rise 3.6s infinite;animation-delay:1.2s"/>
+
+            <text x="90" y="148" text-anchor="middle" fill="#6b7686" font-size="10">小</text>
+            <text x="170" y="148" text-anchor="middle" fill="#6b7686" font-size="10">中</text>
+            <text x="250" y="148" text-anchor="middle" fill="#6b7686" font-size="10">大</text>
+            <text x="330" y="148" text-anchor="middle" fill="#6b7686" font-size="10">更大</text>
+          </svg>
+        </div>
+        <div class="anim-ctrl">
+          <button class="btn play" onclick="toggleAnim('anim-circuit',this)">⏸ 暂停</button>
+          <span class="tip">循环演示 · 规模越大，代价涨得越快</span>
+        </div>
+      </div>
+
+      <!-- 动画 4：门限签名 —— 多人拼出签名 -->
+      <div class="anim-card" id="anim-threshold">
+        <div class="head"><span class="badge">第 4 类</span><h4>门限签名：一群人各拿一块，凑够人数就能拼出签名</h4></div>
+        <p class="q">看什么：每个小点代表一个人手里的“密钥碎片”。当<strong>足够多的人（比如 17 人）凑到一起</strong>，碎片合并成一把完整的签名钥匙，一个合法签名就拼出来了；人不够，就拼不出来。</p>
+        <div class="anim-stage">
+          <svg viewBox="0 0 400 190" role="img" aria-label="门限签名动画">
+            <text x="200" y="24" text-anchor="middle" fill="#6b7686" font-size="12.5">每个人手里有一小块密钥碎片</text>
+
+            <!-- 25 个碎片点（5x5），其中 17 个高亮 -->
+            <g>
+              <g><circle cx="110" cy="60" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+              <g><circle cx="150" cy="60" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+              <g><circle cx="190" cy="60" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+              <g><circle cx="230" cy="60" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+              <g><circle cx="270" cy="60" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+
+              <g><circle cx="110" cy="95" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="150" cy="95" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="190" cy="95" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="230" cy="95" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="270" cy="95" r="9" fill="#d99bff"/></g>
+
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="110" cy="130" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="150" cy="130" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="190" cy="130" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="230" cy="130" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="270" cy="130" r="9" fill="#d99bff"/></g>
+
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="110" cy="165" r="9" fill="#d99bff"/></g>
+              <g class="pulse-c" style="animation:pulse 2.6s infinite"><circle cx="150" cy="165" r="9" fill="#d99bff"/></g>
+              <g><circle cx="190" cy="165" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+              <g><circle cx="230" cy="165" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+              <g><circle cx="270" cy="165" r="9" fill="#212833" stroke="#38424f" stroke-width="2"/></g>
+            </g>
+
+            <text x="200" y="188" text-anchor="middle" fill="#6b7686" font-size="11">紫色 = 凑够人数的碎片，合并后即可签名</text>
+          </svg>
+        </div>
+        <div class="anim-ctrl">
+          <button class="btn play" onclick="toggleAnim('anim-threshold',this)">⏸ 暂停</button>
+          <span class="tip">循环演示 · 碎片集合 → 拼出签名</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 类别 A ===================== -->
+<section id="a">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">05 · 第 1 类</div>
+      <h2>公钥加密到底需要什么 <span class="tag">76 篇</span></h2>
+      <p class="lead">这是整个仓库的“主战场”，也是最有颠覆性的一组。</p>
+    </div>
+
+    <h3>先讲清那个被推翻的“常识”</h3>
+    <p class="body">
+      想象你要在网上买一个东西，得先把银行卡号发给商家。如果传输线路被人监听，别人就看到了。解决办法有两个：<strong>要么事先见面共享一把密码（对称加密）</strong>，<strong>要么用一种“谁都能看到锁、但只有商家有钥匙”的办法（公钥加密）</strong>。
+    </p>
+    <p class="body">
+      第二种办法怎么做？传统理论说：必须找一个<strong>“带陷门的难题”</strong>——正向算很快（上锁），反向算很难（开锁），但如果你掌握某个秘密（陷门），反向又变快。RSA 就是这样：大整数分解很难，但知道两个质因子就很容易。
+    </p>
+
+    <div class="analogy">
+      <div class="lbl">这个仓库的颠覆点</div>
+      <p>传统观点还认为：两个密钥必须“能交换次序”（可交换秘密），否则双方没法在见面之前凑出一把共同的钥匙。这个仓库的 76 篇证明：<strong>陷门不需要，可交换性也不需要。</strong></p>
+      <p>这等于说：<strong>造公钥加密的路，比所有人以为的宽得多。</strong></p>
+    </div>
+
+    <h3>76 篇笔记，按“它们用了什么难题”来分组</h3>
+    <p class="body">下面按笔记内部的小节归类。<strong>每个标题右边的小字是那一小节的篇数</strong>。点开可以看每篇的一句话说明。</p>
+
+    <div class="toolbar">
+      <input id="searchA" type="text" placeholder="在 76 篇里搜关键词，例如：Goldreich、LPN、陷门、Merkle、量子……">
+      <button class="chip on" data-g="all">全部</button>
+      <button class="chip" data-g="run">能跑起来的方案</button>
+      <button class="chip" data-g="sparse">稀疏方程</button>
+      <button class="chip" data-g="cipher">密码与密钥函数</button>
+      <button class="chip" data-g="code">码等价与群作用</button>
+      <button class="chip" data-g="lpn">LPN / 解码 / LWE</button>
+      <button class="chip" data-g="random">其他随机问题</button>
+      <button class="chip" data-g="worst">最坏情况难题</button>
+      <button class="chip" data-g="hash">理想哈希单独用</button>
+      <button class="chip" data-g="free">无任何假设</button>
+      <button class="chip" data-g="choose">如何选假设</button>
+    </div>
+
+    <div id="listA"></div>
+    <div class="empty" id="emptyA" style="display:none">没有匹配的笔记，试试别的关键词。</div>
+  </div>
+</section>
+
+<!-- ===================== 类别 B ===================== -->
+<section id="b">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">06 · 第 2 类</div>
+      <h2>标准工具的证明 <span class="tag">45 篇</span></h2>
+      <p class="lead">把“经验上安全”升级成“定理上安全”，并且在量子攻击者面前重新检查一遍。</p>
+    </div>
+
+    <h3>为什么这一组重要</h3>
+    <p class="body">
+      我们对 SHA-3、AES 的信心，大多来自“目前最好的攻击只能做到这样”。这个仓库做的是更狠的事：<strong>假设这些工具的内部零件是理想的，然后证明整体行为确实和“完美随机”不可区分</strong>。如果连“理想零件”都证不出来，那对真实零件的信心就更没有根据。
+    </p>
+
+    <div class="analogy">
+      <div class="lbl">举一个具体例子</div>
+      <p><strong>SHA-3 的“海绵结构”</strong>：它把消息搅进一个公开的置换函数。这个仓库证明：如果那个置换是真正随机的，那么海绵结构<strong>在量子攻击达到约 2^171 次查询之前，看起来就是一个完美的随机哈希</strong>；而它自己的证明能撑到 2^167。已知攻击的界限是 2^171 —— 也就是说，<strong>证明几乎追平了攻击</strong>，这在密码学里是极罕见的紧致结果。</p>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchB" type="text" placeholder="在 45 篇里搜关键词，例如：海绵、Feistel、秘密分享、乱码电路……">
+      <button class="chip on" data-g="all">全部</button>
+      <button class="chip" data-g="hash">哈希函数</button>
+      <button class="chip" data-g="rounds">密码需要几轮</button>
+      <button class="chip" data-g="noid">不含理想零件的密码</button>
+      <button class="chip" data-g="share">秘密分享与无假设隐私</button>
+      <button class="chip" data-g="twoparty">两方计算</button>
+      <button class="chip" data-g="obf">混淆与读代码</button>
+      <button class="chip" data-g="assume">假设能给出什么</button>
+    </div>
+
+    <div id="listB"></div>
+    <div class="empty" id="emptyB" style="display:none">没有匹配的笔记，试试别的关键词。</div>
+  </div>
+</section>
+
+<!-- ===================== 类别 C ===================== -->
+<section id="c">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">07 · 第 3 类</div>
+      <h2>什么难算，什么不难 <span class="tag">83 篇</span></h2>
+      <p class="lead">最纯数学的一组：证明“某些问题任何算法都做不快”。这也是 P vs NP 附近能拿到的最强结果。</p>
+    </div>
+
+    <h3>这一组在干什么</h3>
+    <p class="body">
+      要证明“这个问题很难”，你必须对<strong>每一个可能的算法</strong>都成立——包括还没人想到的算法。这就是为什么这类证明出了名的难。这一组有 83 篇，大致分三类：
+    </p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">↓</div>
+        <div class="txt">
+          <h4>下界：证明“做不到”</h4>
+          <p>比如“某个简单问题需要超过线性数量的逻辑门”、“这个函数需要近 3n/2 个 AND 门”、“这个公式需要超过二次大小”。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">↑</div>
+        <div class="txt">
+          <h4>上界：给出更好的算法</h4>
+          <p>反方向也有：图同构的时间降到 n^O(log n)、辫子共轭的多项式时间算法、有限域多项式因式分解的近乎多项式时间算法。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">?</div>
+        <div class="txt">
+          <h4>不可判定：证明“根本没有算法”</h4>
+          <p>某些群论问题、字符串方程、矩阵死亡率——这些问题不存在任何算法能回答，不论给多少时间。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="lbl">一个重要提醒（作者自己说的）</div>
+      <p>这些结果<strong>全部是理论上的</strong>。很多下界的改进“只在天文数字规模上才显现出来”，其价值在<strong>证明思路本身</strong>，而不是能立刻拿去做工程。作者也明确说：线性以上的下界<strong>离 P ≠ NP 还很远</strong>。</p>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchC" type="text" placeholder="在 83 篇里搜关键词，例如：电路、证明长度、算法、群、熵……">
+      <button class="chip on" data-g="all">全部</button>
+      <button class="chip" data-g="circuit">电路下界</button>
+      <button class="chip" data-g="timespace">时间、内存与深度</button>
+      <button class="chip" data-g="proof">证明长度</button>
+      <button class="chip" data-g="algo">算法</button>
+      <button class="chip" data-g="hard">通过归约得到困难性</button>
+      <button class="chip" data-g="noalgo">没有算法的问题</button>
+      <button class="chip" data-g="group">群论</button>
+      <button class="chip" data-g="code">码与随机性</button>
+      <button class="chip" data-g="poly">多项式</button>
+      <button class="chip" data-g="comb">组合与几何</button>
+      <button class="chip" data-g="quant">量子信息</button>
+    </div>
+
+    <div id="listC"></div>
+    <div class="empty" id="emptyC" style="display:none">没有匹配的笔记。</div>
+  </div>
+</section>
+
+<!-- ===================== 类别 D ===================== -->
+<section id="d">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">08 · 第 4 类</div>
+      <h2>工程实现与标准 <span class="tag">17 篇 + 88 份标准</span></h2>
+      <p class="lead">最贴近现实的一组：把理论搬到真实处理器，并且把标准文档变成可执行代码。</p>
+    </div>
+
+    <h3>这 17 篇按“关心什么”分组</h3>
+
+    <div class="items">
+      <div class="item">
+        <div class="top"><span class="no">000001</span><span class="title">门限 ML-DSA 签名的设计空间</span></div>
+        <div class="plain">25 个人各自持有一段密钥，其中任意 17 人签名，就能产出一个“标准格式”的签名。这篇把 35 种完整设计逐一算清代价、信任假设和局限，最难的是“拒绝采样”这一步——签名者会扔掉 4/5 的候选答案。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000002</span><span class="title">P-384 / P-521 曲线加速</span></div>
+        <div class="plain">把椭圆曲线上的标量乘法做得更快，在服务器核上比 AWS-LC 快 3.4–5.3 倍。包含 659 条公式的目录，以及“常数时间”的证明——运行时间不能泄露密钥。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000003</span><span class="title">ML-KEM、ML-DSA、SHA-3 加速</span></div>
+        <div class="plain">在向量硬件上把 FIPS 203/204 的实现提速到比 25 个其他库的中位数快约 1.5 倍。核心技术是把串行哈希和多路流塞进同一组 Keccak 调用。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000004</span><span class="title">FrodoKEM 在服务器上加速</span></div>
+        <div class="plain">FrodoKEM 没有环结构，最保守但每次操作都要展开一个约百万项的大矩阵。这篇把“展开矩阵”和“矩阵乘”融合成一步，多数核上矩阵从不离开寄存器。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000005</span><span class="title">Sylvanite：后量子 OPRF</span></div>
+        <div class="plain">OPRF 是“服务器帮客户端算一个函数，但服务器不知道客户端输入什么”。这篇给了一个后量子版本，接口兼容 RFC 9497，但公钥 415 kB、每次求值几十毫秒。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000006</span><span class="title">FAEST 的门限签名与安全证明</span></div>
+        <div class="plain">FAEST 是用 AES + SHAKE 构造的后量子签名。这篇提出一个改动：把消息哈希放到最后一个挑战里，于是大部分签名工作可以提前算好，门限签名随之变快。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000007</span><span class="title">ML-DSA 的安全证明直接针对机器码</span></div>
+        <div class="plain">通常的安全证明针对“算法描述”，而这里是针对<strong>编译出来的 x86-64 / AArch64 二进制字节</strong>。这要求证明能真正读懂每条指令。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000008</span><span class="title">MQOM / SDitH 下的门限签名</span></div>
+        <div class="plain">把 000006 的门限协议搬到另外两个 MPC-in-the-head 方案。好处是这两个方案本来就把消息哈希放在最后，不用改验证器。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000009</span><span class="title">只用哈希函数的密码保护秘密分享</span></div>
+        <div class="plain">用户只记得“用户名 + 密码”，就能从 N 台服务器里任取 T 台找回强密钥。这篇回答：如果只有哈希函数和安全信道可用，最少需要几轮交互？</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000010</span><span class="title">线性开启类门限协议的统一框架</span></div>
+        <div class="plain">签名、解密、伪随机函数……很多门限协议都有同一个结构。这篇把它拆成“预处理 + 在线程序 + MPC 层”三块，每一块的安全论证只证一次、通用复用。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000011</span><span class="title">比特币密码升级的设计审查</span></div>
+        <div class="plain">Poinsot 等人提出了一种新输出类型（日常用椭圆曲线、备份用 SHRINCS 后量子）。这篇逐条问：要让它真正达到设计意图，还需要补哪些规则？</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000012</span><span class="title">借 Zcash 探索后量子密码</span></div>
+        <div class="plain">Zcash 可能是部署过的最复杂密码系统。这篇把 Tachyon（下一个协议）里每个椭圆曲线环节换成后量子方案，组装出 12 个实验性账本。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000013</span><span class="title">用哈希、密码、模格构造 VRF</span></div>
+        <div class="plain">VRF 给每个输入一个伪随机输出，并附一个“这确实是唯一正确答案”的证明。这篇用三种方式构造后量子 VRF，并比较证明长度。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000014</span><span class="title">把密码学标准逐条写成 Lean</span></div>
+        <div class="plain">88 份文档（31 份 NIST 出版物 + 55 份 RFC + SEC 1 + X.690 的一部分），按原文的步骤号转录成可执行定义。每一份都配一张“条款表”，标明哪一步与原文有出入。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000015</span><span class="title">x86-64 / AArch64 处理器模型</span></div>
+        <div class="plain">要在 Lean 里证明汇编代码，得先有一个足够轻、能被内核跑起来的处理器模型。这篇给出一个 3,400 行的模型，并与 Sail 的两个公共模型做了精化证明。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000016</span><span class="title">P-384 / P-521 上的快速哈希到群</span></div>
+        <div class="plain">口令认证密钥交换、OPRF、VRF 都需要“把任意字节映射成椭圆曲线上的点”。RFC 9380 的做法要两次幂运算，这篇只要一次，快 50–92%。</div>
+      </div>
+      <div class="item">
+        <div class="top"><span class="no">000017</span><span class="title">公钥加密与复杂性的索引页</span></div>
+        <div class="plain">这不是研究笔记，而是全仓库的主入口：四篇专题文档（公钥加密需要什么 / 标准工具的证明 / 什么难算 / 如何读一篇笔记）加上一份 221 篇的完整索引。</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="lbl">这组的共同点</div>
+      <p>它们都关心<strong>“代价”</strong>：多少字节、多少纳秒、多少信任、多少假设。第 1 类证明“能做到”，这一类回答“做到要花多少”。有意思的是：<strong>很多在第 1 类里理论上成立的方案，在这一类里会暴露出“根本没法用”</strong>——比如 eKEX 一次交换要发 321 GB。</p>
+    </div>
+
+    <h3>另外还有：88 份标准文档</h3>
+    <p class="body">
+      000014 篇单独就是一个“标准库”：NIST 的 FIPS 202/203/204/205、SP 800-38A~38G、SP 800-90A、SP 800-56A，RFC 2104/5869/6979/8032/8017/7748/9380/9496/9497/9591，SEC 1，以及 TLS 1.3、QUIC、MLS 的密钥调度部分。作者按“外部证据强度”分成 A/B/C/D 四档，A 档是有外部实现等价证明的。
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 方法 ===================== -->
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">09 · 方法</div>
+      <h2>它怎么做研究：三件事让它不一样</h2>
+      <p class="lead">光说“有证明”不够，关键是证明是靠什么站住的。</p>
+    </div>
+
+    <div class="paths">
+      <div class="path">
+        <div class="who">1 · 形式化</div>
+        <h4>Lean 4 机器检查</h4>
+        <ol>
+          <li>定理写成 Lean 语句</li>
+          <li>证明由 Lean 内核逐行验证</li>
+          <li>不使用 <code>sorry</code>、<code>native_decide</code>、<code>bv_decide</code></li>
+          <li>只用 Lean 的三条标准公理</li>
+          <li>还会在 <code>nanoda</code>、<code>con-leche</code> 两个独立内核里重放</li>
+        </ol>
+        <p class="note-sm">含义：<strong>“证明有漏洞”这件事被大幅排除</strong>，剩下的风险集中在“定理的陈述是否忠实于原意”。</p>
+      </div>
+      <div class="path">
+        <div class="who">2 · 信任基础</div>
+        <h4>SOUNDNESS.md</h4>
+        <ol>
+          <li>每篇都有 <code>SOUNDNESS.md</code></li>
+          <li>逐条列出“声称了什么、假设了什么、信任了什么”</li>
+          <li>处理器模型、编译器、解析器、翻译器都算信任基础</li>
+          <li>部分结论只在“模型”层面成立，代码只是测试过</li>
+        </ol>
+        <p class="note-sm">含义：它不假装“全部证完”。很多结果是“在某个模型下成立，代码靠测试”。</p>
+      </div>
+      <div class="path">
+        <div class="who">3 · 检验</div>
+        <h4>变异测试与测试向量</h4>
+        <ol>
+          <li>在代码里故意注入错误（mutant）</li>
+          <li>测试或证明必须能抓住它</li>
+          <li>抓不住的要书面解释为什么</li>
+          <li>处理器模型与 8 个 Intel/AMD 核、4 个 Arm 核逐指令比对</li>
+        </ol>
+        <p class="note-sm">含义：防止“证明了，但证明的是空话”——定理太弱以至于什么都成立。</p>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="v">8.8 万+</div><div class="k">处理器模型测试的指令形式（x86-64）</div></div>
+      <div class="metric"><div class="v">12 个</div><div class="k">被比对的真实处理器</div></div>
+      <div class="metric"><div class="v">360</div><div class="k">植入错误全部被测试抓住</div></div>
+      <div class="metric"><div class="v">3 个内核</div><div class="k">Lean 证明在三个内核里重放</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 怎么读 ===================== -->
+<section id="read">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">10 · 怎么读</div>
+      <h2>按你是谁，从哪儿开始</h2>
+      <p class="lead">作者说“任何一篇的首页都可以独立阅读”。下面按不同背景给一条路径。</p>
+    </div>
+
+    <div class="paths">
+      <div class="path">
+        <div class="who">完全不懂密码学</div>
+        <ol>
+          <li>读本页顶部“三十秒看懂”</li>
+          <li>读 <a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000017-index-of-encryption-and-complexity-notes/encryption.md">encryption.md</a> 开头四段（讲“四个入门笔记”）</li>
+          <li>只看每篇 README 的<strong>第一段</strong>和最后的“局限”部分</li>
+          <li>跳过所有公式、Lean、PDF</li>
+        </ol>
+      </div>
+      <div class="path">
+        <div class="who">有计算机背景</div>
+        <ol>
+          <li>从 <a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000139-p-needs-superlinear-circuits/README.md">000139</a> 开始（P 需要超线性电路）</li>
+          <li>读 <a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000140-aaronson-ambainis-proof/README.md">000140</a>（Aaronson–Ambainis 猜想的证明）</li>
+          <li>跳到 <a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000094-sponge-quantum-indifferentiable/README.md">000094</a>（海绵结构与量子攻击）</li>
+        </ol>
+      </div>
+      <div class="path">
+        <div class="who">做密码学工程</div>
+        <ol>
+          <li><a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000003-fast-mlkem-mldsa/README.md">000003</a>（ML-KEM/ML-DSA 加速）</li>
+          <li><a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000002-fast-p521-p384/README.md">000002</a>（曲线加速）</li>
+          <li><a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000014-standards/README.md">000014</a>（标准转录，可直接 import 到自己的 Lean 项目）</li>
+          <li><a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000015-processor-model/README.md">000015</a>（处理器模型，3,400 行，无其他依赖）</li>
+        </ol>
+      </div>
+      <div class="path">
+        <div class="who">想做形式化验证</div>
+        <ol>
+          <li><a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000010-single-framework/README.md">000010</a>（通用框架，含 ~97,000 行 Lean）</li>
+          <li><a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000007-verified-ml-dsa/README.md">000007</a>（机器码层面的安全证明）</li>
+          <li><a href="https://github.com/anthropics/crypto-notes/blob/main/notes/000014-standards/README.md">000014</a>（把标准写成 Lean，做定理的陈述基准）</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="lbl">最后一句</div>
+      <p>这个仓库最值钱的地方，不是那 221 个具体结论，而是它<strong>示范了一件事</strong>：密码学里“我们知道这个安全”和“我们能证明这个安全”之间的距离，是可以被一步步缩短的——哪怕缩短的方式目前还很贵、还只在很大的尺寸上成立。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>本页是对 <a href="https://github.com/anthropics/crypto-notes">anthropics/crypto-notes</a> 体系的非技术导览，内容整理自仓库公开的索引与各篇 README。</p>
+  <p class="note-sm">原仓库由 Claude 撰写，以 MIT 与 CC0 1.0 双许可发布，不担保正确性、不接受 PR 与 issue。本页仅作阅读辅助，不构成任何安全建议。</p>
+</footer>
+
+<script>
+/* ================== 数据 ================== */
+const A_GROUPS = [
+  { key:'found', name:'起点：三 XORs 与走出 Minicrypt', desc:'这一组是整个仓库的“原点”，回答了最核心的问题：最朴素的假设能不能造出公钥加密。', items:[
+    ['000018','三个 XOR 加一个 AND 门就能造出公钥加密','全仓库的开篇之作：只用最基础的逻辑运算（异或 + 与）就搭出了公钥加密，证明不需要任何复杂的数学结构。'],
+    ['000019','走出 Minicrypt','“Minicrypt”指一类只有单向函数、却被认为做不了公钥加密的模型。这篇证明：可以从单向函数出发，真正走出这个模型。'],
+    ['000020','无假设、细粒度下的公钥加密','不依赖任何密码学假设，只依赖“某个具体难题很难”这一事实，就构造出公钥加密。'],
+    ['000022','仅凭 LPN 就得到混淆','LPN（带噪的线性方程）是一个很基础的假设，这篇证明仅凭它就能构造出“混淆程序”（让读代码的人看不清逻辑）。'],
+  ]},
+  { key:'run', name:'能跑起来的方案', desc:'这些方案已经真正实现并运行过——代价都很高，但确实能跑。', items:[
+    ['000021','ShannonKEM：从解码一个随机码得到密钥封装','把“解码一个随机码”这个经典难题直接变成密钥封装。公钥与密文约 1.3 MB——是 ML-KEM 的近 800 倍，但确实能跑。'],
+    ['000024','EitherKEM：给 ShannonKEM 加上 LWE','如果两个难题里<strong>任意一个</strong>难，这个方案就是安全的。相当于给一把锁同时上两道锁芯。'],
+    ['000025','常数噪声 LPN + 第二个解码假设','两个假设一起给出密钥封装，总代价 18 MB。'],
+    ['000026','eKEX：另一种码等价形式的密钥交换','一次交换要发送 <strong>321 GB</strong>——是的，千兆字节。'],
+    ['000027','eKEX 面对有内存的攻击者','000026 的变体：即使攻击者有随机访问内存，证明的强度也不掉。'],
+    ['000028','eKEM：固定坐标的码等价','另一种设计，在新且更强的假设下占 37 MB。'],
+  ]},
+  { key:'sparse', name:'稀疏方程（Sparse LPN 与 Goldreich 函数）', desc:'每个输出只是少数几个秘密比特之和，而且有时会错。', items:[
+    ['000029','常数噪声下的稀疏 LPN','从“每个输出偶尔出错”的噪声线性方程造出加密。'],
+    ['000030','低噪声稀疏 LPN 下的分层全同态加密','“全同态”意味着可以<strong>直接在密文上计算</strong>，不用先解密。'],
+    ['000031','输出数略少于 Three XORs 所需的量','在准多项式硬度下成立；另一种走法需要<strong>线性多个</strong>方程。'],
+    ['000032','线性多个噪声三方程','和 000031 对照：输出更多，但假设更新。'],
+    ['000033','弱混淆器 + 单向函数','这是 Three XORs 的最后一步。多项式安全就够了。'],
+    ['000034','Three XORs 对算法而非电路的困难性','把“难”从“对所有电路”放宽到“对所有算法”。'],
+    ['000035','这些函数上，单向就等于伪随机','用略少一些的输出，收紧了 Applebaum 的归约。'],
+    ['000036','低噪声稀疏 LPN 下的 Goldreich 生成器','直接构造 Goldreich 式生成器，不绕道公钥加密。'],
+    ['000037','扩张本身不能让稀疏方程变难','一个<strong>否定</strong>结果：只加长输出，不等于更难。'],
+  ]},
+  { key:'cipher', name:'密码与密钥函数', items:[
+    ['000023','浅层密码 → 公钥加密','如果 n 位分组密码能在 O(log n) 深度下非常安全，且轮密钥不多于 n 位，就能顶替 Goldreich 函数。'],
+    ['000038','随机布线的 SPN','如果密码内部布线是随机的，也能从它得到公钥加密。'],
+    ['000039','能加密自己密钥的浅层密码','“环形”结构反而成了优点。'],
+    ['000040','秘密 S-box 的 CBC-MAC','用大秘密 S-box 的 CBC-MAC 模式得到公钥加密。'],
+    ['000041','任意固定轮数的秘密 S-box','从 000040 扩展到“任意固定轮数都行”。'],
+    ['000042','mod 2 / mod 3 函数','从两个<strong>公开的</strong>密钥函数出发构造公钥加密。'],
+    ['000043','可变密度 LPN','密度可变让问题更难——于是能造公钥加密。'],
+    ['000044','密码的安全性让随机码难以解码','反着推：先有密码，再得到“解码随机码很难”。'],
+    ['000045','容忍泄漏的白盒程序','密钥藏在程序里，即使程序被逆向一部分也不泄露。'],
+  ]},
+  { key:'code', name:'码等价与其他群作用', items:[
+    ['000046','识别等价码和找到等价一样难','“判断两个码是否等价”不比“真的把等价找出来”容易。'],
+    ['000047','从任意一个硬码得到密钥协商','只要<strong>存在一个</strong>难解的码就够了，不必是随机码。'],
+    ['000048','张量同构 → 密钥协商','换一种群作用（张量同构），一样能协商出密钥。'],
+    ['000049','大域上的码等价 → 加密','把域放大，等价问题就成了加密问题的底座。'],
+    ['000050','密钥像排列一样复合的密码','两个密钥不能交换次序，但能“来回传多次”凑出共同钥匙。'],
+    ['000051','对称群指数级量子困难的作用','排列群作用，只要对量子计算机指数级难，就给出经典密钥协商。'],
+    ['000052','单向群作用不够','一个<strong>否定</strong>结果：单纯的单向性不够，还需要更强的性质。'],
+  ]},
+  { key:'lpn', name:'LPN、解码与 LWE', items:[
+    ['000053','比 Alekhnovich 允许更多噪声的 LPN','只靠多项式硬度就成立。'],
+    ['000054','低噪声 LPN → 难解的纳什均衡','从密码学假设推到博弈论结论。'],
+    ['000055','低噪声 LPN → 高噪声 LWE','两种“带噪声线性方程”之间的归约。'],
+    ['000056','指数级困难的解码 → 高噪声 LWE','从解码困难推到 LWE 困难。'],
+    ['000057','一个很难的码族让随机码也难','随机码的困难性可以从“某个特定族很难”推出来。'],
+    ['000058','少未知量的 MinRank → 常数噪声 LPN','又一个通往 LPN 的入口。'],
+    ['000059','用单个 LWE 实例做 KEM','通常需要很多实例，这篇只用<strong>一个</strong>。'],
+    ['000060','量子解码搜索到判定（无二次损失）','用<strong>量子</strong>把“搜索问题”降到“判定问题”，且不掉二次因子。'],
+    ['000061','低噪声 ring-LPN 的搜索到判定','环版本上的同类结果。'],
+    ['000062','四舍五入只多一个未知','LWE → LWR，代价只是多一个未知量。'],
+    ['000063','LPN 与 LWE 归约工具箱','在 Lean 里实现了九个归约，多数是已有结果的版本。'],
+  ]},
+  { key:'random', name:'其他随机问题', items:[
+    ['000064','植入团猜想的强形式 → 密钥协商','“植入团”是图论里的一个著名难题。'],
+    ['000065','植入 XOR → 加密','在带噪声的 XOR 系统里造加密。'],
+    ['000066','数划分 → 加密','把一个整数拆成两部分——这个经典问题也能做加密。'],
+    ['000067','油醋问题 → 加密','多元二次方程组的一种经典结构。'],
+    ['000068','任意秩的普通 MinRank → 加密','低秩矩阵问题，任意秩都行。'],
+  ]},
+  { key:'worst', name:'最坏情况难题（没人需要去找难实例）', items:[
+    ['000069','最坏情况自正交码上的随机误差 → 加密','用户不需要自己采样难题，只有证明里用到它。'],
+    ['000070','最坏情况稀疏矩阵 → 加密','同类思路，换成稀疏矩阵。'],
+    ['000071','次线性间隙的最坏情况格解码 → 加密','格解码问题的一个更宽泛的形式。'],
+    ['000072','超大素数上的码等价 → 加密','把域放大到天文数字，问题就变得足够难。'],
+    ['000073','学习 DNF 很难 → 加密','学习理论中的一个困难性假设。'],
+    ['000074','稠密随机 3-SAT 难以反驳 → 加密','从 SAT 的证明困难性造加密。'],
+    ['000075','最坏情况电路最小化 → 公钥','从“识别小电路”很难造出公钥。'],
+    ['000076','3SUM / 最短路 → Merkle 谜题','用经典算法难题做 Merkle 谜题。'],
+    ['000077','找三角形 → 密钥协商','图论中一个简单但很难加速的问题。'],
+    ['000078','NC ≠ NC¹ → 对数深度下的密钥协商','从计算复杂性假设推到协议。'],
+    ['000079','最坏情况加权 Max-Cut → 单向函数','割问题的困难性给出单向函数。'],
+    ['000080','任何大的平衡码缩短后都变随机','一个<strong>结构性</strong>结果：缩短操作本身带来随机性。'],
+  ]},
+  { key:'hash', name:'只用理想哈希', items:[
+    ['000081','Merkle 谜题的二次间隙在量子下仍成立','Merkle 的经典方案在量子计算机面前只损失平方根。'],
+    ['000082','窃听者内存很小时能被挡更久','利用内存限制，把安全边际拉长。'],
+    ['000083','Merkle 谜题对理想密码也最优','证明没有更好的做法。'],
+    ['000084','Merkle 公钥几乎已是最短','长度下界：不可能再短多少。'],
+    ['000085','乱码电路得不到黑盒密钥协商','Impagliazzo–Rudich 障碍的一个新实例。'],
+    ['000086','一方是量子时，Impagliazzo–Rudich 仍成立','障碍在量子情形下依然存在。'],
+    ['000087','随机预言机下的加密需要量子公钥','如果公钥是经典的，就做不到。'],
+  ]},
+  { key:'free', name:'无任何假设', items:[
+    ['000088','具体尺寸下的无假设密钥协商','破坏它需要的逻辑门比运行它多 7%——证明上安全，但几乎没用。'],
+    ['000089','常数深度的无假设加密','加密者和攻击者都是常数深度电路。'],
+  ]},
+  { key:'choose', name:'如何选择假设', items:[
+    ['000090','哪些公钥设计会被攻破','回顾历史上哪些设计真的被攻破了，以及为什么。'],
+    ['000091','能看到解码被攻破的预兆吗','用单调攻击做早期预警。'],
+    ['000092','为什么随机码加密这么大','长度下界：Alekhnovich KEM 不可能小。'],
+    ['000093','F₂ 上重度超定系统没有早期度数下降','给代数攻击的估计提供证明。'],
+  ]},
+];
+
+const B_GROUPS = [
+  { key:'hash', name:'哈希函数', items:[
+    ['000094','SHA-3 的海绵结构：在量子碰撞攻击前它就是随机预言机','全仓库最著名的一篇。证明海绵结构在约 2^167 次查询内与真正的随机预言机不可区分，而已知量子攻击界限是 2^171——证明几乎追平攻击。'],
+    ['000095','快速量子碰撞查找需要内存','量子碰撞攻击不是免费的：要找得快，就必须占很大内存。这给 SHA-3 的“极限安全”补上一条硬约束。'],
+    ['000098','两个公开置换的异或是好哈希','经典攻击者面前成立。'],
+    ['000099','两个带后门的随机预言机之异或是安全哈希','即使两个都有后门，异或起来仍安全。'],
+    ['000100','短哈希碰撞中的预计算收益上限','STB 猜想的大部分被证明。'],
+    ['000101','量子与预计算的加速不会相乘','两个加速因素不能叠加。'],
+    ['000102','有预计算时，随机函数比置换更难求逆','一个<strong>反直觉</strong>的结论。'],
+    ['000103','常数损失的 one-way to hiding','让许多量子证明不再有平方根损失。'],
+  ]},
+  { key:'rounds', name:'密码需要几轮', items:[
+    ['000104','六轮 Feistel 构成理想密码','Nandi 等人也宣布了同一结果。'],
+    ['000105','六轮 Luby–Rackoff 的更好界','不用 mirror theory 的更锐界。'],
+    ['000106','Even–Mansour 中单把密钥几乎和独立轮密钥一样好','省密钥的方案。'],
+    ['000107','可调密码只需一半轮数','磁盘加密设计只需要一半轮数。'],
+    ['000108','Patarin mirror 定理的短证明','许多轮数结论背后的计数定理。'],
+    ['000109','十三轮 Feistel 构成理想密码（量子）','量子攻击者面前。'],
+    ['000110','再多一轮让 Luby–Rackoff 与 Even–Mansour 量子安全','补上量子攻击者的漏洞。'],
+    ['000111','Grover 搜索对迭代 Even–Mansour 几乎最优','量子攻击者的极限。'],
+    ['000112','Feistel 网络在生日界之外仍抗量子查询','更强的界。'],
+  ]},
+  { key:'noid', name:'不含理想零件的密码', items:[
+    ['000097','用加权投票，从 LPN 得到浅层伪随机函数','不用假设一个“完美的随机零件”，只靠 LPN 加上简单的加权投票，就能造出浅层的伪随机函数。'],
+    ['000113','AES（独立轮密钥）几乎 t-wise 独立','比真实 AES 轮数多得多时成立。'],
+    ['000114','O(t) 轮实现 t-wise 独立','每轮一次乘法，达到最少轮数（常数因子内）。'],
+    ['000115','随机可逆电路的谱隙是 Θ(1/n)','描述混合有多快。'],
+    ['000116','有 LPN 证明的 SPN','按教科书配方做的密码，在 LPN 下可证明安全。'],
+    ['000117','两个弱的合成一个强的（量子）','对抗量子查询。'],
+  ]},
+  { key:'share', name:'秘密分享与无假设隐私', items:[
+    ['000096','素数域上，Shamir 方案能扛住每一份份额的泄漏','经典 Shamir 秘密分享在素数域上，即使每一份份额都泄露一点信息，整体秘密依然守得住。'],
+    ['000118','秘密分享需要超线性份额','某些访问结构下，份额必须长得比参与人数更快。'],
+    ['000119','低次多项式分发者需要指数级份额','对几乎所有规则都成立。'],
+    ['000120','秘密很长时，几乎每种访问结构都便宜','与 000118 对照：秘密足够长，代价就降下来。'],
+    ['000121','对数深度之外的完美随机编码','完美隐私 + 多项式代价。'],
+    ['000122','便宜的私密协议会压缩它的函数','下界：私密计算无法免费。'],
+  ]},
+  { key:'two', name:'两方计算', items:[
+    ['000123','两个 OT 不能黑盒组合','不存在“两者任一安全就安全”的组合器。'],
+    ['000124','没有 OT 时，Bob 知道 Alice 学到了什么','一个不可能性结果。'],
+    ['000125','非平凡 SFE 不一定给出 OT（相对某个预言机）','相对化结果。'],
+    ['000126','随机预言机何时帮助两方计算','需要任务同时有随机性和长输入。'],
+  ]},
+  { key:'obf', name:'混淆与读代码', items:[
+    ['000127','从混淆和单向函数得到可置换 PRP','只需要多项式安全。'],
+    ['000128','从混淆和最坏情况硬度得到有损陷门函数','需要 SZK 里有个难题。'],
+    ['000129','加一就能说谎：可否认加密','把密文加一，就能否认一切。'],
+    ['000130','单向函数排除理想混淆（即使允许错一些输入）','一个否定结果。'],
+    ['000131','黑盒假设在标准假设下是错的','有些性质读电路比运行电路快得多。'],
+  ]},
+  { key:'assume', name:'假设能给出什么、给不了什么', items:[
+    ['000132','偶尔解错的亚指数安全加密 → 完美的','错误可以被完全消除。'],
+    ['000133','统计差异对所有常数阈值都在 SZK 中','有短证明与代价界。'],
+    ['000134','单向函数可以帮忙做密钥协商','两个单独都不行的东西合起来可以。'],
+    ['000135','GGM 的深度是黑盒 PRF 所必需的','下界。'],
+    ['000136','没有黑盒办法给 NIKE 增加一方','一个分离结果。'],
+    ['000137','找哈希碰撞不太可能是 NP 难的','除非多项式层级坍塌。'],
+    ['000138','一般置换码猜想是错的','但 AI 文本水印背后的情形仍未决。'],
+  ]},
+];
+
+const C_GROUPS = [
+  { key:'start', name:'这一类的开篇：两个里程碑', desc:'第 3 类从这两篇起步，回答“计算到底难在哪里”这个最核心的问题。', items:[
+    ['000139','P 没有线性大小的电路（P 需要超线性电路）','30 年来电路下界最重要的进展之一：证明 P（所有能用多项式时间解的问题）不存在与输入长度成线性关系的电路。从 3n → 超过 4n → 5n，逐步推进。'],
+    ['000140','Aaronson–Ambainis 猜想的证明','一个长期悬而未决的猜想：某个函数需要很大的电路。这篇给出了完整证明。'],
+  ]},
+  { key:'other', name:'可解问题的好算法与不可判定', items:[
+    ['000141','所有“易解”有限域约束满足问题的简单算法','反过来的正面结果：对一类本就容易解的问题，给出一个通用的简单算法。'],
+    ['000142','不存在识别 4 维球面的算法','一个否定到极点的结果：连“识别 4 维球面”这种几何问题，都根本没有算法能解决。'],
+  ]},
+  { key:'circuit', name:'电路下界', items:[
+    ['000143','5.23n 门下界','把电路切成两半。'],
+    ['000144','近 3n/2 个 AND 门','假设 XOR 是免费的。'],
+    ['000145','任意门也需超线性多线','允许任何门都成立。'],
+    ['000146','内积需要 2^Ω(n^(1/12)) 深度二阈值电路','阈值门的难度。'],
+    ['000147','奇偶校验需要多少阈值门','一个精确计数。'],
+    ['000148','Forrelation 不在 AC⁰[p] 中','即使能算模素数也不行。'],
+    ['000149','内积不在 AC⁰ of parities 中','即使给出输入的 XOR 也不行。'],
+    ['000150','深度三电路超过 2^√n','三层下界。'],
+    ['000151','多数函数需要超二次公式','公式下界。'],
+    ['000152','KRW 猜想的紧形式是错的','一个<strong>否定</strong>结果。'],
+    ['000153','完美匹配需要指数级单调电路','简单问题也需要大电路。'],
+    ['000154','完美匹配没有小半定规划','另一个下界。'],
+    ['000155','超越 Nechiporuk 界的无环非确定性分支程序','分支程序下界。'],
+    ['000156','MA 没有固定多项式大小的电路','随机化 NP。'],
+    ['000157','用 NP 预言机找刚性矩阵','构造性下界。'],
+    ['000158','用 Merlin–Arthur 预言机做范围规避','找到电路永不会输出的串。'],
+    ['000159','算术电路秩方法的障碍','证明秩方法走不通。'],
+  ]},
+  { key:'timespace', name:'时间、内存与深度', items:[
+    ['000160','t 门电路可重排为约 t^(3/4) 深度','代价是指数级大小。'],
+    ['000161','浅函数的秩远低于随机函数','解释浅层电路的弱点。'],
+    ['000162','随机访问时间 t 可压缩到约 t^(2/3) 内存','时间-空间权衡。'],
+    ['000163','小内存下 SAT 需要 n^1.9 时间','时间-空间下界。'],
+    ['000164','布尔分支程序的 n log(n/S) 下界','精确的权衡。'],
+    ['000165','字 RAM 上非确定性线性时间强于确定性','一个分离结果。'],
+    ['000166','Sakoda–Sipser 猜想的短证明','双向自动机需要指数多状态。'],
+    ['000167','无选择多项式时间不能解模素数线性方程','一个不可能性结果。'],
+    ['000168','找立方体汇点需要超多项式查询','线性规划的抽象版本。'],
+  ]},
+  { key:'proof', name:'证明长度', items:[
+    ['000169','Frege 证明的超二次下界','仅用 AND/OR/NOT/IMPLIES。'],
+    ['000170','鸽笼原理在模素数计数下也无短证明','有界深度 Frege。'],
+    ['000171','对数宽度的随机 CNF 对有界深度 Frege 很难','随机公式的难度。'],
+    ['000172','“某函数需要超多项式电路”在有界深度 Frege 中难证','元下界。'],
+    ['000173','多一层深度可让证明指数级变短','证明的深度层级。'],
+    ['000174','随机稠密公式对 parities 上的 resolution 很难','SAT 求解器的理论极限。'],
+    ['000175','parities 上的 resolution 有准多项式插值','正向结果。'],
+    ['000176','Lovász–Schrijver 证明需要指数长度','整数规划。'],
+    ['000177','短 cutting planes 证明需要大系数','系数下界。'],
+  ]},
+  { key:'algo', name:'算法', items:[
+    ['000178','图同构在 n^O(log n) 时间内','一个更快的算法。'],
+    ['000179','辫子共轭的多项式时间算法','群论算法。'],
+    ['000180','映射类的共轭等价于图同构','把两个问题连起来。'],
+    ['000181','有限型移位共轭是可判定的','判定性结果。'],
+    ['000182','GRH 下有限域多项式分解几乎多项式时间','假设 GRH。'],
+    ['000183','比一次矩阵乘略快地数大小 6、9、12…的团','算法改进。'],
+  ]},
+  { key:'hard', name:'通过归约得到困难性', items:[
+    ['000184','用行列式证明 PCP 定理','一个更短的证明。'],
+    ['000185','最小二分没有 PTAS（除非 P = NP）','近似困难性。'],
+    ['000186','在最小距离一半内解码是 NP 难的','解码困难性。'],
+    ['000187','随机 3SUM 保留最坏情况困难性的一部分','最坏到平均归约。'],
+    ['000188','张量 PCA 的困难性来自植入团','跨领域的归约。'],
+  ]},
+  { key:'noalgo', name:'没有算法的问题', items:[
+    ['000189','两个关系式的群是否平凡','不可判定。'],
+    ['000190','单关系群中的子群成员问题','不可判定。'],
+    ['000191','2×2 整数矩阵的死亡率','不可判定。'],
+    ['000192','带长度约束的字符串方程','不可判定。'],
+  ]},
+  { key:'group', name:'群论', items:[
+    ['000193','一个既非剩余有限也非 sofic 的双曲群','回答 Gromov 的问题。'],
+    ['000194','Wall D(2) 问题的反例','同调不足以判断维度。'],
+    ['000195','正特征下 Lück 逼近失效','一个<strong>否定</strong>结果。'],
+    ['000196','对称群的直径是 exp(O(log³n / log log n))','一个精确估计。'],
+  ]},
+  { key:'code', name:'码与随机性', items:[
+    ['000197','两个弱源的几乎完美随机比特','双源提取器，误差可忽略。'],
+    ['000198','未知子空间的随机点 → 仿射提取器','误差可忽略。'],
+    ['000199','Ajtai–Linial 抛硬币是最优的','预先选定作弊者时。'],
+    ['000200','自适应腐败下没有抛硬币能大幅超过多数','自适应腐败的上限。'],
+    ['000201','Delsarte 线性规划的极限','以及为什么二分码达不到。'],
+    ['000202','随机线性码同时有最优列表大小和字母表大小','列表解码的两个参数。'],
+    ['000203','低率局部码构造常数率 Tanner 码','编码理论构造。'],
+    ['000204','对数冗余的局部可测码','测试性与冗余度的权衡。'],
+    ['000205','三查询局部纠错需要很长的码','Reed–Muller 是最优的。'],
+    ['000206','实上线性的局部可解码码需要超多项式长度','一个否定结果。'],
+  ]},
+  { key:'poly', name:'多项式', items:[
+    ['000207','模 2 的多项式很难在模 3 下计数','直到次数接近 √n。'],
+    ['000208','低次模 2 多项式在噪声下像随机 XOR','傅里叶增长。'],
+    ['000209','实域上 OR 的概率次数是对数','一个精确界。'],
+    ['000210','Gowers U⁴ 范数的多项式逆定理','固定素数域上。'],
+    ['000211','分块秩与分析秩成线性关系','每个有限域上。'],
+    ['000212','Fröberg 级数在每一度都是下界','弱 Fröberg 猜想。'],
+  ]},
+  { key:'comb', name:'组合与几何', items:[
+    ['000213','加法基猜想的证明','一个组合结论。'],
+    ['000214','List 1-2-3 猜想的证明','永久式与邻接。'],
+    ['000215','用电网络给图定向','模定向的构造。'],
+    ['000216','三次图更小的二分','树是最坏情况。'],
+    ['000217','切超立方体每条边需要近 n 个超平面','超平面下界。'],
+    ['000218','立方体最小本质覆盖的大小','覆盖下界。'],
+    ['000219','多面体直径是 n^O(√log d)','一个界。'],
+  ]},
+  { key:'quant', name:'量子信息', items:[
+    ['000220','超出强次可加性的量子熵不等式','一个新的不等式。'],
+    ['000221','量子查询只给窃听者多项式加速','随机预言机下的界。'],
+  ]},
+];
+
+/* ================== 渲染 ================== */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function renderGrouped(elId, groups, prefix){
+  const root = document.getElementById(elId);
+  let html = '';
+  groups.forEach(g=>{
+    html += `<div class="group" data-g="${g.key}">`;
+    html += `<div class="group-head"><h4>${g.name}</h4><span class="cnt">${g.items.length} 篇</span></div>`;
+    if(g.desc) html += `<p class="body" style="font-size:13.5px;color:var(--dim2);margin:-6px 0 12px">${g.desc}</p>`;
+    html += `<div class="items">`;
+    g.items.forEach(([no,title,plain])=>{
+      html += `<div class="item" data-no="${no}" data-g="${g.key}" data-text="${esc((no+title+plain).toLowerCase())}">
+        <div class="top"><span class="no">${no}</span><span class="title">${title}</span></div>
+        <div class="plain">${plain}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  root.innerHTML = html;
+}
+
+function wire(elId, emptyId, searchId, chipSel){
+  const root = document.getElementById(elId);
+  const empty = document.getElementById(emptyId);
+  const input = document.getElementById(searchId);
+  const chips = document.querySelectorAll(chipSel);
+
+  let q = '', g = 'all';
+
+  function apply(){
+    let visible = 0;
+    root.querySelectorAll('.group').forEach(grp=>{
+      let shown = 0;
+      grp.querySelectorAll('.item').forEach(it=>{
+        const okQ = !q || it.dataset.text.includes(q);
+        const okG = (g==='all') || (it.dataset.g===g);
+        const show = okQ && okG;
+        it.classList.toggle('hide', !show);
+        if(show) shown++;
+      });
+      grp.style.display = shown ? '' : 'none';
+      grp.querySelector('.cnt').textContent = shown + ' 篇';
+      visible += shown;
+    });
+    empty.style.display = visible ? 'none' : 'block';
+  }
+
+  input.addEventListener('input', ()=>{ q = input.value.trim().toLowerCase(); apply(); });
+  chips.forEach(c=>{
+    c.addEventListener('click', ()=>{
+      chips.forEach(x=>x.classList.remove('on'));
+      c.classList.add('on');
+      g = c.dataset.g;
+      apply();
+    });
+  });
+}
+
+renderGrouped('listA', A_GROUPS);
+renderGrouped('listB', B_GROUPS);
+renderGrouped('listC', C_GROUPS);
+wire('listA','emptyA','searchA','#a .chip');
+wire('listB','emptyB','searchB','#b .chip');
+wire('listC','emptyC','searchC','#c .chip');
+
+/* ================== 机制动画：暂停 / 播放 ================== */
+function toggleAnim(cardId, btn){
+  const card = document.getElementById(cardId);
+  if(!card) return;
+  const paused = card.classList.toggle('paused');
+  btn.textContent = paused ? '▶ 播放' : '⏸ 暂停';
+}
+
+/* ================== 导航高亮 ================== */
+const navLinks = [...document.querySelectorAll('#nav a')];
+const secs = navLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+function onScroll(){
+  const y = window.scrollY + 120;
+  let cur = secs[0];
+  secs.forEach(s=>{ if(s.offsetTop <= y) cur = s; });
+  navLinks.forEach(a=>a.classList.toggle('on', a.getAttribute('href') === '#'+cur.id));
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+</script>
+
+</body>
+</html>
